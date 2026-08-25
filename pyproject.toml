@@ -131,6 +131,17 @@ force-sort-within-sections = true
 single-line-exclusions = ["collections.abc", "typing", "typing_extensions"]
 known-third-party = ["wandb"]
 
+[tool.ruff.lint.per-file-ignores]
+# Robot workflow entry points intentionally compose sibling scripts through
+# small private helpers instead of expanding the public openpi API.
+"examples/g1/**/*.py" = ["SLF001"]
+"examples/cruzr_s2/**/*.py" = ["SLF001"]
+# These adapter signatures mirror the external LeRobot constructor.
+"examples/g1/v3/v3_adapter.py" = ["FBT001", "FBT002"]
+# Private helpers are valid unit-test targets; manual dataset scripts retain a
+# compact assertion helper for their command-line output.
+"**/test_*.py" = ["FBT001", "SLF001"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

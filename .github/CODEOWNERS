@@ -7,10 +7,8 @@
 # This is a comment.
 # Each line is a file pattern followed by one or more owners.
 
-# Global owners.
-* @jimmyt857 @Michael-Equi @kvablack
-
-src/openpi/models/ @kvablack
-src/openpi/training/ @kvablack
-
-scripts/ @jimmyt857 @kvablack
+# This repository is a downstream training fork. Do not automatically request
+# reviews from the upstream openpi maintainers. Add your own GitHub handle or
+# team here after creating the destination repository, for example:
+#
+# * @your-github-handle

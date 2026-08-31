@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures as futures
+import ctypes
 import dataclasses
+import gc
 import logging
 from typing import Protocol
 
@@ -18,7 +20,12 @@ import openpi.training.utils as training_utils
 
 
 def initialize_checkpoint_dir(
-    checkpoint_dir: epath.Path | str, *, keep_period: int | None, overwrite: bool, resume: bool
+    checkpoint_dir: epath.Path | str,
+    *,
+    keep_period: int | None,
+    overwrite: bool,
+    resume: bool,
+    save_concurrent_gb: int | None = None,
 ) -> tuple[ocp.CheckpointManager, bool]:
     checkpoint_dir = epath.Path(checkpoint_dir).resolve()
     resuming = False
@@ -37,17 +44,21 @@ def initialize_checkpoint_dir(
 
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
+    def pytree_handler():
+        return ocp.PyTreeCheckpointHandler(save_concurrent_gb=save_concurrent_gb)
+
     mngr = ocp.CheckpointManager(
         checkpoint_dir,
         item_handlers={
             "assets": CallbackHandler(),
-            "train_state": ocp.PyTreeCheckpointHandler(),
-            "params": ocp.PyTreeCheckpointHandler(),
+            "train_state": pytree_handler(),
+            "params": pytree_handler(),
         },
         options=ocp.CheckpointManagerOptions(
             max_to_keep=1,
             keep_period=keep_period,
             create=False,
+            enable_async_checkpointing=save_concurrent_gb is None,
             async_options=ocp.AsyncOptions(timeout_secs=7200),
         ),
     )
@@ -62,12 +73,32 @@ def initialize_checkpoint_dir(
     return mngr, resuming
 
 
+def _release_unused_host_memory(*, log: bool = True) -> None:
+    """Return freed checkpoint staging buffers to glibc before the next save."""
+    gc.collect()
+    try:
+        libc = ctypes.CDLL("libc.so.6")
+        malloc_trim = libc.malloc_trim
+    except (AttributeError, OSError):
+        return
+    malloc_trim.argtypes = [ctypes.c_size_t]
+    malloc_trim.restype = ctypes.c_int
+    trimmed = malloc_trim(0)
+    if log:
+        logging.info("Released unused host memory before checkpoint save (malloc_trim=%d)", trimmed)
+
+
 def save_state(
     checkpoint_manager: ocp.CheckpointManager,
     state: training_utils.TrainState,
     data_loader: _data_loader.DataLoader,
     step: int,
 ):
+    # Orbax waits for an earlier async save internally, but trimming must happen
+    # after that save has released its host buffers and before the next D2H copy.
+    checkpoint_manager.wait_until_finished()
+    _release_unused_host_memory()
+
     def save_assets(directory: epath.Path):
         # Save the normalization stats.
         data_config = data_loader.data_config()

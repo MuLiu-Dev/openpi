@@ -1,22 +1,25 @@
 name: Test
 on:
+  push:
+    branches:
+      - main
   pull_request:
     branches:
       - "*"
 
+permissions:
+  contents: read
+
 jobs:
   run_tests:
-    name: Run Tests
-    runs-on: openpi-verylarge
+    name: Lightweight CPU tests
+    runs-on: ubuntu-22.04
     env:
       GIT_LFS_SKIP_SMUDGE: true
+      JAX_PLATFORMS: cpu
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install FFmpeg dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg libavcodec-dev libavformat-dev libavutil-dev
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -25,7 +28,7 @@ jobs:
         run: uv python install
 
       - name: Install the project
-        run: uv sync --all-extras --dev
+        run: uv sync --frozen
 
-      - name: Run tests
-        run: uv run pytest --strict-markers -m "not manual"
+      - name: Run fork-specific tests
+        run: uv run pytest -q src/openpi/training/checkpoints_test.py

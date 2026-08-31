@@ -516,6 +516,9 @@ class TrainConfig:
     save_interval: int = 1000
     # If set, any existing checkpoints matching step % keep_period == 0 will not be deleted.
     keep_period: int | None = 5000
+    # Orbax write-concurrency limit, in decimal GB, for each PyTree checkpoint writer.
+    # Lowering this can reduce write pressure for large full-finetuning checkpoints.
+    checkpoint_save_concurrent_gb: int | None = None
 
     # If true, will overwrite the checkpoint directory if it already exists.
     overwrite: bool = False
@@ -554,6 +557,8 @@ class TrainConfig:
     def __post_init__(self) -> None:
         if self.resume and self.overwrite:
             raise ValueError("Cannot resume and overwrite at the same time.")
+        if self.checkpoint_save_concurrent_gb is not None and self.checkpoint_save_concurrent_gb < 1:
+            raise ValueError("checkpoint_save_concurrent_gb must be positive when set.")
 
 
 # Use `get_config` if you need to get a config by name in your code.

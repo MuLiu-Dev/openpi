@@ -1,8 +1,28 @@
-# Data directories.
+# Local datasets and training artifacts. These can contain private robot data
+# or multi-gigabyte Orbax checkpoints and must never be committed directly.
 assets/
+assets-*/
 checkpoints/
+checkpoints-*/
 data/
+eval_workspace_*/
+figures/
+monitor_logs/
+runs/
 wandb/
+
+# Machine-specific deployment experiments are kept locally. Publish a
+# sanitized, documented package separately if this runtime becomes reusable.
+examples/cruzr_s2/real_robot_deployment/
+examples/g1/v3/patches/
+
+# Experiment notes and temporary source snapshots.
+*_POSTMORTEM_*.md
+*.bak
+*.bak.*
+*.orig
+*.pid
+*.pre_*_bak
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -166,3 +186,9 @@ cython_debug/
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+# Editor and operating-system metadata.
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

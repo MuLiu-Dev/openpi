@@ -2,6 +2,23 @@
 
 openpi holds open-source models and packages for robotics, published by the [Physical Intelligence team](https://www.physicalintelligence.company/).
 
+> **About this fork:** this checkout adds reproducible JAX fine-tuning workflows for Unitree G1 and
+> UBTECH CRUZR S2 datasets, plus configurable Orbax checkpoint write throttling for large full-finetuning runs.
+> Start with the [robot-training guide](docs/robot_training.md). Model checkpoints, datasets, run logs,
+> and machine-specific deployment files are intentionally excluded from Git.
+
+## Robot training additions
+
+- [Unitree G1](examples/g1/README.md): LeRobot v2.1 and v3 dataset adapters, normalization, validation,
+  fine-tuning, resume, and resource monitoring.
+- [UBTECH CRUZR S2](examples/cruzr_s2/README.md): raw-data staging, LeRobot v2.1 conversion, and pi0.5
+  fine-tuning for VR-command or joint-position actions.
+- [Checkpoint write throttling](docs/robot_training.md#orbax-checkpoint-write-throttling): an optional
+  `checkpoint_save_concurrent_gb` setting for large optimizer-state writes.
+
+The rest of this document is the upstream openpi README. Upstream source and licensing remain with the
+[Physical Intelligence openpi project](https://github.com/Physical-Intelligence/openpi).
+
 Currently, this repo contains three types of models:
 - the [π₀ model](https://www.physicalintelligence.company/blog/pi0), a flow-based vision-language-action model (VLA).
 - the [π₀-FAST model](https://www.physicalintelligence.company/research/fast), an autoregressive VLA, based on the FAST action tokenizer.

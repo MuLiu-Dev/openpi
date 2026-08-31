@@ -214,6 +214,7 @@ def main(config: _config.TrainConfig):
         keep_period=config.keep_period,
         overwrite=config.overwrite,
         resume=config.resume,
+        save_concurrent_gb=config.checkpoint_save_concurrent_gb,
     )
     init_wandb(config, resuming=resuming, enabled=config.wandb_enabled)
 
